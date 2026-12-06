@@ -1,12 +1,12 @@
 # File: final_project/views.py
-# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026
+# Author: Sung Tae Hwang (sthwang@bu.edu), 12/6/2026
 # Description: Browse BU courses and generate Spring 2027 schedules.
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import Http404, HttpResponseBadRequest
 from django.views.generic import ListView, DetailView, UpdateView, DeleteView
 from django.urls import reverse
-from .models import Course, CourseOffering, PlanningRequest, AlreadyTakenCourse
+from .models import Course, CourseOffering, PlanningRequest, AlreadyTakenCourse, get_department_choices
 from .forms import UpdatePlanningRequestForm
 
 HUB_NAMES = {
@@ -41,6 +41,17 @@ def get_hub_names(hub_units):
         if unit.strip():
             names.append(HUB_NAMES.get(unit.strip(), unit.strip()))
     return names
+
+
+def course_category(course, department):
+    """Classify course for the selected department without changing catalog data."""
+    if department == 'CS & Economics':
+        return course.category
+    if course.department == department:
+        return 'major'
+    if course.hub_units:
+        return 'hub'
+    return 'other'
 
 
 def read_selections(data):
@@ -82,6 +93,8 @@ def selection_context(data, selected_hubs, taken_ids):
                 courses.append(course)
     return {
         'course_counts': ['0', '1', '2', '3', '4', '5'],
+        'department_choices': get_department_choices(),
+        'department': data.get('department', 'CS & Economics'),
         'major_count': data.get('major_count', '1'),
         'hub_count': data.get('hub_count', '1'),
         'hub_choices': HUB_NAMES.items(), 'selected_hubs': selected_hubs,
@@ -143,7 +156,7 @@ def generate_schedules(planning_request):
     """Return up to five schedules and whether the search limit was reached.
 
     planning_request supplies course counts, required Hub codes and taken
-    courses. Choose complete section options with no meeting conflicts.
+    courses and department. Choose complete options with no meeting conflicts.
     Prefer different course combinations and stop after 30,000 search states.
     """
     taken_ids = []
@@ -168,21 +181,22 @@ def generate_schedules(planning_request):
     for course in Course.objects.all().order_by('code'):
         if course.pk in taken_ids or course.pk not in options:
             continue
-        if course.category == 'other':
+        category = course_category(course, planning_request.department)
+        if category == 'other':
             continue
-        if course.category == 'major' and planning_request.major_count == 0:
+        if category == 'major' and planning_request.major_count == 0:
             continue
-        if course.category == 'hub' and planning_request.hub_count == 0:
+        if category == 'hub' and planning_request.hub_count == 0:
             continue
         hubs = course.hub_units.split(';')
-        if course.category == 'hub' and required_hubs:
+        if category == 'hub' and required_hubs:
             matches = False
             for unit in required_hubs:
                 if unit in hubs:
                     matches = True
             if not matches:
                 continue
-        candidates.append({'course': course, 'options': list(options[course.pk].values()), 'hubs': hubs})
+        candidates.append({'course': course, 'category': category, 'options': list(options[course.pk].values()), 'hubs': hubs})
 
     results = []
     seen = []
@@ -207,7 +221,7 @@ def generate_schedules(planning_request):
         for candidate in reversed(candidates):
             previous = remaining[0]
             item = {'major': previous['major'], 'hub': previous['hub'], 'hubs': list(previous['hubs'])}
-            item[candidate['course'].category] += 1
+            item[candidate['category']] += 1
             for unit in candidate['hubs']:
                 if unit not in item['hubs']:
                     item['hubs'].append(unit)
@@ -250,15 +264,16 @@ def generate_schedules(planning_request):
                 continue
             candidate = candidates[index]
             course = candidate['course']
+            category = candidate['category']
             # Keep a branch that skips this course before trying its options.
             pending.append({
                 'index': index + 1, 'courses': plan['courses'],
                 'major_count': plan['major_count'], 'hub_count': plan['hub_count'],
                 'credits': plan['credits'], 'hub_units': plan['hub_units'],
             })
-            if course.category == 'major' and plan['major_count'] >= planning_request.major_count:
+            if category == 'major' and plan['major_count'] >= planning_request.major_count:
                 continue
-            if course.category == 'hub' and plan['hub_count'] >= planning_request.hub_count:
+            if category == 'hub' and plan['hub_count'] >= planning_request.hub_count:
                 continue
             # Do not put multiple WR 151/152/153 courses in one result.
             similar = False
@@ -277,16 +292,18 @@ def generate_schedules(planning_request):
                     continue
                 new_plan = {
                     'index': index + 1,
-                    'courses': plan['courses'] + [{'course': course, 'meetings': meetings, 'hub_names': get_hub_names(course.hub_units)}],
+                    'courses': plan['courses'] + [{'course': course, 'category': category, 'meetings': meetings, 'hub_names': get_hub_names(course.hub_units)}],
                     'major_count': plan['major_count'], 'hub_count': plan['hub_count'],
                     'credits': plan['credits'] + course.credits,
                     'hub_units': plan['hub_units'] + candidate['hubs'],
                 }
-                new_plan[course.category + '_count'] += 1
+                new_plan[category + '_count'] += 1
                 pending.append(new_plan)
         if not found:
             search_limited = bool(pending) and checked >= 30000
             break
+    for schedule in results:
+        schedule['department'] = planning_request.department
     return {'schedules': results, 'search_limited': search_limited}
 
 
@@ -303,7 +320,7 @@ def schedule_display(schedule, selected_hubs):
         for item in schedule['courses']:
             for meeting in item['meetings']:
                 if code in meeting.days:
-                    entries.append({'course': item['course'], 'meeting': meeting})
+                    entries.append({'course': item['course'], 'meeting': meeting, 'category': item.get('category', item['course'].category)})
         if entries or code in 'MTWRF':
             table.append({'day': name, 'entries': entries})
     coverage = []
@@ -340,18 +357,19 @@ def schedule_display(schedule, selected_hubs):
 
 
 class CourseListView(ListView):
-    """Search courses and filter by category and exact Hub area."""
+    """Search courses and filter by department and exact Hub area."""
     model = Course
     template_name = 'final_project/course_list.html'
     context_object_name = 'courses'
     paginate_by = 25
 
     def get_queryset(self):
-        """Return courses matching category, text and an exact Hub code in self.request.GET."""
+        """Return courses matching department, category, text and an exact Hub code."""
         courses = super().get_queryset().order_by('code')
+        department = self.request.GET.get('department', '')
+        if department:
+            courses = courses.filter(department=department)
         category = self.request.GET.get('category', '')
-        if category in ['major', 'hub', 'other']:
-            courses = courses.filter(category=category)
         query = self.request.GET.get('q', '').strip()
         if query:
             courses = courses.filter(code__icontains=query) | courses.filter(title__icontains=query)
@@ -359,6 +377,8 @@ class CourseListView(ListView):
         hub = self.request.GET.get('hub', '')
         matches = []
         for course in courses:
+            if category in ['major', 'hub', 'other'] and course_category(course, department or 'CS & Economics') != category:
+                continue
             if not hub or hub in course.hub_units.split(';'):
                 matches.append(course)
         return matches
@@ -370,7 +390,8 @@ class CourseListView(ListView):
         """
         context = super().get_context_data(**kwargs)
         context['hub_choices'] = HUB_NAMES.items()
-        for field in ['category', 'hub', 'q']:
+        context['department_choices'] = get_department_choices()[1:]
+        for field in ['department', 'category', 'hub', 'q']:
             context[field] = self.request.GET.get(field, '')
         return context
 
@@ -455,6 +476,7 @@ class PlanningRequestUpdateView(UpdateView):
             selected_hubs, taken_ids = read_selections(data)
         else:
             data = {
+                'department': self.object.department,
                 'major_count': str(self.object.major_count),
                 'hub_count': str(self.object.hub_count),
                 'taken_search': self.request.GET.get('taken_search', ''),
@@ -561,6 +583,7 @@ def save_schedule(request):
             'id': next_id,
             'meeting_ids': meeting_ids,
             'hub_units': planning_request.hub_units,
+            'department': planning_request.department,
         })
         request.session['saved_schedules'] = saved_schedules
         request.session['next_saved_schedule_id'] = next_id + 1
@@ -576,6 +599,7 @@ def get_saved_schedule(saved):
     """
     courses = {}
     credits = 0
+    department = saved.get('department', 'CS & Economics')
     for meeting_id in saved['meeting_ids']:
         meeting = CourseOffering.objects.filter(pk=meeting_id).first()
         if not meeting:
@@ -584,13 +608,14 @@ def get_saved_schedule(saved):
             course = meeting.course
             courses[course.pk] = {
                 'course': course, 'meetings': [], 'sections': [],
+                'category': course_category(course, department),
                 'hub_names': get_hub_names(course.hub_units),
             }
             credits += course.credits
         courses[meeting.course_id]['meetings'].append(meeting)
         if meeting.section not in courses[meeting.course_id]['sections']:
             courses[meeting.course_id]['sections'].append(meeting.section)
-    schedule = {'courses': list(courses.values()), 'credits': credits}
+    schedule = {'courses': list(courses.values()), 'credits': credits, 'department': department}
     schedule = schedule_display(schedule, saved['hub_units'])
     schedule['saved_id'] = saved['id']
     return schedule
@@ -603,16 +628,18 @@ def saved_schedules(request):
     whose meeting records are no longer available.
     """
     schedules = []
-    unavailable = []
+    number = 0
     for saved in request.session.get('saved_schedules', []):
+        number += 1
         schedule = get_saved_schedule(saved)
         if schedule:
+            # Display list positions while keeping stable IDs for delete links.
+            schedule['saved_number'] = number
             schedules.append(schedule)
         else:
-            unavailable.append(saved['id'])
+            schedules.append({'saved_id': saved['id'], 'saved_number': number, 'unavailable': True})
     context = {
-        'schedules': schedules, 'unavailable': unavailable,
-        'saved_count': len(schedules) + len(unavailable),
+        'schedules': schedules, 'saved_count': len(schedules),
         'last_planning_request': PlanningRequest.objects.filter(
             pk=request.session.get('last_planning_request_id'),
             pk__in=request.session.get('planning_request_ids', []),
@@ -630,9 +657,13 @@ def delete_saved_schedule(request, pk):
     """
     saved_schedules = request.session.get('saved_schedules', [])
     selected = None
+    number = 0
+    saved_number = 0
     for saved in saved_schedules:
+        number += 1
         if saved['id'] == pk:
             selected = saved
+            saved_number = number
     if not selected:
         return redirect('final_project:saved_schedules')
     if request.method == 'POST':
@@ -642,5 +673,5 @@ def delete_saved_schedule(request, pk):
                 remaining.append(saved)
         request.session['saved_schedules'] = remaining
         return redirect('final_project:saved_schedules')
-    context = {'saved_id': pk, 'schedule': get_saved_schedule(selected)}
+    context = {'saved_id': pk, 'saved_number': saved_number, 'schedule': get_saved_schedule(selected)}
     return render(request, 'final_project/delete_saved_schedule.html', context)

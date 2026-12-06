@@ -1,5 +1,5 @@
 {# File: final_project/templates/final_project/base.html #}
-{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/6/2026 #}
 {# Description: Provide shared navigation, static styles and the page content block. #}
 
 {% load static %}
@@ -12,7 +12,7 @@
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <a class="brand" href="{% url 'final_project:select_courses' %}"><span class="bu-mark">BU</span><span>Course Planner<small>CS &amp; Economics</small></span></a>
+            <a class="brand" href="{% url 'final_project:select_courses' %}"><span class="bu-mark">BU</span><span>Course Planner<small>BU departments</small></span></a>
             <nav>
                 <a href="{% url 'final_project:select_courses' %}">Plan a semester</a>
                 <a href="{% url 'final_project:courses' %}">Course catalog</a>

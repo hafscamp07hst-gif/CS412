@@ -185,3 +185,7 @@ nav a { color: #4d4942; font-weight: bold; }
 .unavailable-schedule { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
 .unavailable-schedule p { font-size: 12px; color: #78716a; margin-bottom: 0; }
 .schedule-heading { flex-wrap: wrap; }
+
+.department-choice { margin-bottom: 16px; }
+
+.department-choice select { font-size: 14px; font-weight: normal; }
