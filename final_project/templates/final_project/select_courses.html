@@ -1,0 +1,23 @@
+{# File: final_project/templates/final_project/select_courses.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Collect counts, Hub selections and already-taken courses. #}
+
+{% extends 'final_project/base.html' %}
+{% load static %}
+{% block title %}Plan your semester{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">Terrier's got your back.</p>
+        <h1>Let's plan your<br><span>next semester.</span></h1>
+        <p class="hero-description">Pick how many classes you want and which Hub areas you need.</p>
+        <div class="hero-notes"><span>CS &amp; Economics</span><span>Spring 2027</span><span>Up to 5 schedules</span></div>
+    </div>
+    <div class="hero-mascot"><img src="{% static 'final_project/terrier.png' %}" alt="A Boston Terrier in a red bandana with a book and a planner"></div>
+</section>
+<form action="{% url 'final_project:select_courses' %}" method="POST">
+    {% csrf_token %}
+    {{ form.errors }}
+    {% include 'final_project/selection_fields.html' %}
+</form>
+{% endblock %}

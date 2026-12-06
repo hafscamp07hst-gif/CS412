@@ -1,0 +1,14 @@
+{# File: final_project/templates/final_project/update_planning_request_form.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Edit selections and display form errors. #}
+
+{% extends 'final_project/base.html' %}
+{% block title %}Edit selections{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Edit your selections</h1></div><a class="button secondary" href="{% url 'final_project:planning_request_detail' planning_request.pk %}">Back to schedules</a></div>
+<form action="{% url 'final_project:update_planning_request' planning_request.pk %}" method="POST">
+    {% csrf_token %}
+    {{ form.errors }}
+    {% include 'final_project/selection_fields.html' %}
+</form>
+{% endblock %}

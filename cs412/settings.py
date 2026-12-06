@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'dadjokes', #A9
     'rest_framework', #django rest framework
     'rest_framework.authtoken', #Task 3 authentication tokens
+    'final_project' #final project.
 ]
 
 MIDDLEWARE = [

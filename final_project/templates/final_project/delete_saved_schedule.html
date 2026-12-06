@@ -1,0 +1,17 @@
+{# File: final_project/templates/final_project/delete_saved_schedule.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Confirm removal of one session bookmark. #}
+
+{% extends 'final_project/base.html' %}
+{% block title %}Delete saved schedule{% endblock %}
+{% block content %}
+<section class="panel confirm-panel">
+    <h1>Delete this saved schedule?</h1>
+    <p>Saved schedule {{ saved_id }} will be removed from your session.</p>
+    {% if schedule %}<ul>{% for item in schedule.courses %}<li>{{ item.course.code }} · {% for section in item.sections %}{{ section }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>{% endif %}
+    <form action="{% url 'final_project:delete_saved_schedule' saved_id %}" method="POST">
+        {% csrf_token %}
+        <div class="action-row"><button class="button primary" type="submit">Delete saved schedule</button><a class="button secondary" href="{% url 'final_project:saved_schedules' %}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}

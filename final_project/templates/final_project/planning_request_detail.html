@@ -1,0 +1,22 @@
+{# File: final_project/templates/final_project/planning_request_detail.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Show recommended timetables and Hub coverage. #}
+
+{% extends 'final_project/base.html' %}
+{% load static %}
+{% block title %}Recommended schedules{% endblock %}
+{% block content %}
+<div class="page-heading results-heading"><div><h1>Your schedule options</h1><p>Spring 2027 · CS &amp; Economics · {{ schedules|length }} matching schedule{% if schedules|length != 1 %}s{% endif %}</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier"></div>
+<div class="results-toolbar"><a class="button primary" href="{% url 'final_project:update_planning_request' planning_request.pk %}">Edit selections</a><a class="button secondary" href="{% url 'final_project:select_courses' %}">Start a new search</a><a class="button delete-button" href="{% url 'final_project:delete_planning_request' planning_request.pk %}">Delete planning request</a></div>
+<section class="panel request-summary">
+    <div><span class="summary-label">COURSES</span><p><strong>{{ planning_request.major_count }}</strong> major <span class="summary-plus">+</span> <strong>{{ planning_request.hub_count }}</strong> Hub</p></div>
+    <div class="summary-hubs"><span class="summary-label">HUB AREAS</span><ul class="inline-tags">{% for name in hub_names %}<li>{{ name }}</li>{% empty %}<li>None selected</li>{% endfor %}</ul></div>
+    <div><span class="summary-label">ALREADY TAKEN · EXCLUDED</span><ul class="inline-tags muted-tags">{% for taken in taken_courses %}<li>{{ taken.course.code }}</li>{% empty %}<li>None selected</li>{% endfor %}</ul></div>
+</section>
+{% if search_limited %}<p class="notice">The search limit was reached. Showing {{ schedules|length }} schedules found so far; this is not a complete search. Try fewer courses or different Hub selections.</p>{% elif schedules|length < 5 %}<p class="notice">{{ schedules|length }} matching schedule{% if schedules|length != 1 %}s{% endif %} {% if schedules|length == 1 %}was{% else %}were{% endif %} found for your selections.</p>{% endif %}
+{% if schedules %}<div class="list-heading"><h2>Compare schedules</h2><div class="schedule-jumps">{% for schedule in schedules %}<a href="#schedule-{{ forloop.counter }}">{{ forloop.counter }}</a>{% endfor %}</div></div>{% endif %}
+{% for schedule in schedules %}
+{% include 'final_project/schedule_card.html' %}
+{% empty %}<section class="panel empty-state"><img src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier with a planner"><div><h2>No schedules found</h2><p>Try changing the number of courses or your Hub selections.</p><a class="button primary" href="{% url 'final_project:update_planning_request' planning_request.pk %}">Edit selections</a></div></section>{% endfor %}
+<p class="source-note">Recommendations check course counts, selected Hub areas, and meeting conflicts. Review prerequisites and registration restrictions in the linked BU course information.</p>
+{% endblock %}

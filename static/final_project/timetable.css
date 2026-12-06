@@ -1,0 +1,20 @@
+/* File: static/final_project/timetable.css
+   Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026
+   Description: Position weekly timetable meetings and hour lines. */
+.timetable-scroll { overflow-x: auto; border: 1px solid #e8e0d5; border-radius: 7px; }
+.timetable { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 730px; }
+.timetable th { padding: 12px 4px; background: #faf8f4; color: #756859; font-size: 10px; font-weight: bold; border-bottom: 1px solid #e8e0d5; }
+.timetable td { padding: 0; vertical-align: top; border-right: 1px solid #eee8df; }
+.timetable td:last-child { border-right: 0; }
+.timetable th:first-child { width: 44px; }
+.day { position: relative; }
+.time-column { background: #fdfbf8; }
+.hour, .hour-line { position: absolute; left: 0; right: 0; }
+.hour { color: #a09180; font-size: 9px; text-align: center; padding-top: 3px; }
+.hour-line { border-top: 1px solid #f0ebe3; }
+.meeting { position: absolute; left: 2px; right: 2px; border-left: 3px solid #cc0000; border-radius: 3px; background: #fbeeed; box-sizing: border-box; overflow: auto; font-size: 10px; padding: 4px; color: #873e37; line-height: 1.35; }
+.meeting a { font-weight: bold; color: #a41616; font-size: 10px; }
+.meeting .meeting-section { font-size: 9px; margin-left: 3px; }
+.meeting small { display: block; font-size: 9px; margin-top: 3px; }
+.meeting.hub { border-color: #44765a; background: #edf4e9; color: #496c40; }
+.meeting.hub a { color: #315b36; }

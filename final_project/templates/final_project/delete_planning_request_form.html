@@ -1,0 +1,9 @@
+{# File: final_project/templates/final_project/delete_planning_request_form.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Confirm deletion of a planning request. #}
+
+{% extends 'final_project/base.html' %}
+{% block title %}Delete planning request{% endblock %}
+{% block content %}
+<section class="panel confirm-panel"><h1>Delete this planning request?</h1><p>Planning request {{ planning_request.pk }} includes {{ planning_request.major_count }} major course{% if planning_request.major_count != 1 %}s{% endif %} and {{ planning_request.hub_count }} Hub course{% if planning_request.hub_count != 1 %}s{% endif %}.</p><p class="helper">This deletes the request and its completed-course selections. Saved schedules will stay in your session.</p><form action="{% url 'final_project:delete_planning_request' planning_request.pk %}" method="POST">{% csrf_token %}<div class="action-row"><button class="button primary" type="submit">Delete planning request</button><a class="button secondary" href="{% url 'final_project:planning_request_detail' planning_request.pk %}">Cancel</a></div></form></section>
+{% endblock %}

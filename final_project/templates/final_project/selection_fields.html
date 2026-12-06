@@ -1,0 +1,34 @@
+{# File: final_project/templates/final_project/selection_fields.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Share Hub and taken-course selections between create and update. #}
+
+<div class="planner-layout">
+    <div class="planner-main">
+        {% include 'final_project/course_counts.html' %}
+        <section class="panel">
+            <div class="section-heading"><span class="step-number">02</span><div><h2>Which Hub areas do you need?</h2></div></div>
+            <div class="hub-grid">
+                {% for code, name in hub_choices %}
+                <label class="hub-choice"><input type="checkbox" name="hub_{{ code }}" {% if code in selected_hubs %}checked{% endif %}><span><strong>{{ name }}</strong><small>{{ code }}</small></span></label>
+                {% endfor %}
+            </div>
+            <p class="helper">Your schedules will cover all the areas you select.</p>
+        </section>
+    </div>
+    <aside class="planner-sidebar">
+        <section class="panel taken-panel">
+            <div class="section-heading"><span class="step-number">03</span><div><h2>Already taken</h2><p>Check the classes you've finished.</p></div></div>
+            <label class="field-label" for="taken_search">Find a course</label>
+            <div class="search-row"><input id="taken_search" name="taken_search" value="{{ taken_search }}" placeholder="e.g. CS111 or economics"><button type="submit" name="action" value="search" class="button secondary">Find courses</button></div>
+            <p class="helper">Your checked courses stay selected when you search.</p>
+            {# Checked courses remain checked when this form is shown again. #}
+            <div class="taken-list">
+                {% for course in courses %}
+                <label class="taken-choice"><input type="checkbox" name="taken_{{ course.pk }}" {% if course.pk in taken_ids %}checked{% endif %}><span><strong>{{ course.code }}</strong><small>{{ course.title }}</small></span></label>
+                {% empty %}<p class="empty-note">No matching courses. Try another code or title.</p>{% endfor %}
+            </div>
+            {% if more_courses %}<p class="helper">First 50 matches shown, plus your selections. Search to find more.</p>{% endif %}
+            <div class="generate-area"><button class="button primary generate-button" type="submit" name="action" value="generate">{% if planning_request %}Update and generate schedules{% else %}Generate schedules{% endif %} <span aria-hidden="true">→</span></button></div>
+        </section>
+    </aside>
+</div>

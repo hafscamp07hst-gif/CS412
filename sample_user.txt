@@ -1,0 +1,5 @@
+No student login is required.
+Open project_url.txt in a browser. Choose course counts, select Hub areas and already-taken courses, then click Generate schedules.
+Planning requests and saved schedules are limited to the current browser session.
+Create a new request when using another browser or a new session.
+The Django admin login is separate and is not required to use the application.

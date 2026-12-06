@@ -1,0 +1,11 @@
+{# File: final_project/templates/final_project/course_counts.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Display the major and Hub count dropdowns. #}
+
+<section class="panel">
+    <div class="section-heading"><span class="step-number">01</span><div><h2>How many classes?</h2></div></div>
+    <div class="count-grid">
+        <label class="count-choice"><span class="category-tag major">MAJOR</span><strong>CS &amp; Economics</strong><span>Number of major courses</span><select name="major_count" aria-label="Number of major courses:">{% for count in course_counts %}<option value="{{ count }}" {% if count == major_count %}selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
+        <label class="count-choice"><span class="category-tag hub">HUB</span><strong>Hub courses</strong><span>Number of Hub courses</span><select name="hub_count" aria-label="Number of Hub courses:">{% for count in course_counts %}<option value="{{ count }}" {% if count == hub_count %}selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
+    </div>
+</section>

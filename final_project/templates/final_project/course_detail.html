@@ -1,0 +1,14 @@
+{# File: final_project/templates/final_project/course_detail.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Show course information, source links and section options. #}
+
+{% extends 'final_project/base.html' %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'final_project:courses' %}">← Back to courses</a>
+<div class="page-heading"><div><p class="eyebrow">{{ course.code }}</p><h1>{{ course.title }}</h1><div class="hero-notes"><span class="category-tag {{ course.category }}">{{ course.get_category_display }}</span><span>{% if course.credits %}{{ course.credits }} credits{% else %}Variable credits{% endif %}</span><span>Spring 2027</span></div></div></div>
+<div class="detail-layout">
+    <section class="panel"><h2>Hub areas</h2><ul class="hub-name-list">{% for name in hub_names %}<li>{{ name }}</li>{% empty %}<li>No Hub areas listed.</li>{% endfor %}</ul>{% if course.source_url %}<a class="button secondary" href="{{ course.source_url }}">BU course information ↗</a>{% endif %}</section>
+    <section class="panel"><h2>Class sections</h2><p class="helper">Pick one option. Take all meetings listed in that option.</p><div class="option-list">{% for option, meetings in options %}<div class="section-option"><span class="option-label">{{ option }}</span><ul>{% for meeting in meetings %}<li><strong>{{ meeting.section }}</strong><span>{{ meeting.days }} · {{ meeting.start_time }} to {{ meeting.end_time }}</span></li>{% endfor %}</ul></div>{% empty %}<p class="empty-note">No verified fixed-time options are available for recommendations.</p>{% endfor %}</div><p class="source-note">{{ course.offering_note }}</p></section>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{# File: final_project/templates/final_project/saved_schedules.html #}
+{# Author: Sung Tae Hwang (sthwang@bu.edu), 12/5/2026 #}
+{# Description: Show this session's saved timetables and return link. #}
+
+{% extends 'final_project/base.html' %}
+{% load static %}
+{% block title %}Saved schedules{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Saved schedules</h1><p>{{ saved_count }} saved · This browser session only</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier"></div>
+<div class="results-toolbar">
+    {% if last_planning_request %}<a class="button primary" href="{% url 'final_project:planning_request_detail' last_planning_request.pk %}">← Back to schedule results</a>{% endif %}
+    <a class="button secondary" href="{% url 'final_project:select_courses' %}">Start a new search</a>
+</div>
+<p class="saved-note">These stay saved during this session, even if you change or delete a planning request.</p>
+{% for schedule in schedules %}
+    {% include 'final_project/schedule_card.html' %}
+{% endfor %}
+{% for saved_id in unavailable %}
+<section class="panel unavailable-schedule"><div><h2>Saved schedule {{ saved_id }}</h2><p>Course data has changed. This saved schedule is no longer available.</p></div><a class="button delete-button" href="{% url 'final_project:delete_saved_schedule' saved_id %}">Delete saved schedule</a></section>
+{% endfor %}
+{% if not saved_count %}
+<section class="panel empty-state"><img src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier with a planner"><div><h2>No saved schedules yet</h2><p>Generate some options, then click Save schedule on one you like.</p><a class="button primary" href="{% url 'final_project:select_courses' %}">Plan a semester</a></div></section>
+{% endif %}
+{% endblock %}
