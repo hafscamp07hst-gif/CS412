@@ -6,7 +6,7 @@
 {% load static %}
 {% block title %}Saved schedules{% endblock %}
 {% block content %}
-<div class="page-heading"><div><h1>Saved schedules</h1><p>{{ saved_count }} saved</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier"></div>
+<div class="page-heading"><div><h1>Saved schedules</h1><p>{{ saved_count }} saved</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}?v=marathon" alt="Boston Terrier running a marathon in a red BU uniform"></div>
 <div class="results-toolbar">
     {% if last_planning_request %}<a class="button primary" href="{% url 'final_project:planning_request_detail' last_planning_request.pk %}">← Back to schedule results</a>{% endif %}
     <a class="button secondary" href="{% url 'final_project:select_courses' %}">Start a new search</a>
@@ -19,6 +19,6 @@
     {% endif %}
 {% endfor %}
 {% if not saved_count %}
-<section class="panel empty-state"><img src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier with a planner"><div><h2>No saved schedules yet</h2><p>Generate some options, then click Save schedule on one you like.</p><a class="button primary" href="{% url 'final_project:select_courses' %}">Plan a semester</a></div></section>
+<section class="panel empty-state"><img src="{% static 'final_project/terrier.png' %}?v=marathon" alt="Boston Terrier running a marathon in a red BU uniform"><div><h2>No saved schedules yet</h2><p>Generate some options, then click Save schedule on one you like.</p><a class="button primary" href="{% url 'final_project:select_courses' %}">Plan a semester</a></div></section>
 {% endif %}
 {% endblock %}

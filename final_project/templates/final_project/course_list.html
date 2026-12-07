@@ -6,7 +6,7 @@
 {% load static %}
 {% block title %}Courses{% endblock %}
 {% block content %}
-<div class="page-heading catalog-heading"><div><h1>Browse courses</h1><p>Search by course name, code, or Hub area.</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier"></div>
+<div class="page-heading catalog-heading"><div><h1>Browse courses</h1><p>Search by course name, code, or Hub area.</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}?v=marathon" alt="Boston Terrier running a marathon in a red BU uniform"></div>
 <form class="panel filter-panel" method="GET" action="{% url 'final_project:courses' %}">
     <label class="search-field">Search<input name="q" value="{{ q }}" placeholder="Course code or title"></label>
     <label>Department<select name="department"><option value="">All departments</option>{% for value, name in department_choices %}<option value="{{ value }}" {% if value == department %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>

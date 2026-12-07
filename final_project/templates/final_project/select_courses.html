@@ -13,7 +13,7 @@
         <p class="hero-description">Pick how many classes you want and which Hub areas you need.</p>
         <div class="hero-notes"><span>BU departments</span><span>Spring 2027</span><span>Up to 5 schedules</span></div>
     </div>
-    <div class="hero-mascot"><img src="{% static 'final_project/terrier.png' %}" alt="A Boston Terrier in a red bandana with a book and a planner"></div>
+    <div class="hero-mascot"><img src="{% static 'final_project/terrier.png' %}?v=marathon" alt="Boston Terrier running a marathon in a red BU uniform"></div>
 </section>
 <form action="{% url 'final_project:select_courses' %}" method="POST">
     {% csrf_token %}
