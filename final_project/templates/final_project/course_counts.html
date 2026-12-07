@@ -4,7 +4,7 @@
 
 <section class="panel">
     <div class="section-heading"><span class="step-number">01</span><div><h2>How many classes?</h2></div></div>
-    <label class="count-choice department-choice"><strong>Department</strong><select name="department" aria-label="Department">{% for value, name in department_choices %}<option value="{{ value }}" {% if value == department %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label class="count-choice department-choice"><strong>What's ur major?</strong><select name="department" aria-label="What's ur major?">{% for value, name in department_choices %}<option value="{{ value }}" {% if value == department %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
     <div class="count-grid">
         <label class="count-choice"><span class="category-tag major">MAJOR</span><strong>Department courses</strong><span>Number of major courses</span><select name="major_count" aria-label="Number of major courses:">{% for count in course_counts %}<option value="{{ count }}" {% if count == major_count %}selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
         <label class="count-choice"><span class="category-tag hub">HUB</span><strong>Hub courses</strong><span>Number of Hub courses</span><select name="hub_count" aria-label="Number of Hub courses:">{% for count in course_counts %}<option value="{{ count }}" {% if count == hub_count %}selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>

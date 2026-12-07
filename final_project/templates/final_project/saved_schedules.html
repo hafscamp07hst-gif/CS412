@@ -6,12 +6,11 @@
 {% load static %}
 {% block title %}Saved schedules{% endblock %}
 {% block content %}
-<div class="page-heading"><div><h1>Saved schedules</h1><p>{{ saved_count }} saved · This browser session only</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier"></div>
+<div class="page-heading"><div><h1>Saved schedules</h1><p>{{ saved_count }} saved</p></div><img class="small-mascot" src="{% static 'final_project/terrier.png' %}" alt="Boston Terrier"></div>
 <div class="results-toolbar">
     {% if last_planning_request %}<a class="button primary" href="{% url 'final_project:planning_request_detail' last_planning_request.pk %}">← Back to schedule results</a>{% endif %}
     <a class="button secondary" href="{% url 'final_project:select_courses' %}">Start a new search</a>
 </div>
-<p class="saved-note">These stay saved during this session, even if you change or delete a planning request.</p>
 {% for schedule in schedules %}
     {% if schedule.unavailable %}
     <section class="panel unavailable-schedule"><div><h2>Saved schedule {{ schedule.saved_number }}</h2><p>Course data has changed. This saved schedule is no longer available.</p></div><a class="button delete-button" href="{% url 'final_project:delete_saved_schedule' schedule.saved_id %}">Delete saved schedule</a></section>
