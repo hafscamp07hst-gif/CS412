@@ -44,7 +44,10 @@ def get_hub_names(hub_units):
 
 
 def course_category(course, department):
-    """Classify course for the selected department without changing catalog data."""
+    """Return major, hub, or other for the selected department.
+
+    course is a Course record; department is the value from the selection form.
+    """
     if department == 'CS & Economics':
         return course.category
     if course.department == department:
@@ -103,7 +106,7 @@ def selection_context(data, selected_hubs, taken_ids):
     }
 
 
-# Find courses preserves selections; Generate saves a new request.
+# Keep form selections when searching; Generate saves a new request.
 def select_courses(request):
     """Display selections or save a new planning request.
 
@@ -153,11 +156,12 @@ def meetings_conflict(first_meetings, second_meetings):
 
 # Meetings in the same option must be selected together.
 def generate_schedules(planning_request):
-    """Return up to five schedules and whether the search limit was reached.
+    """Build up to five different schedules for planning_request.
 
-    planning_request supplies course counts, required Hub codes and taken
-    courses and department. Choose complete options with no meeting conflicts.
-    Prefer different course combinations and stop after 30,000 search states.
+    planning_request contains the department, course counts, and required Hub codes.
+    Its AlreadyTakenCourse records identify the courses to skip. Keep every meeting
+    in a section option together and stop after checking 30,000 partial plans.
+    Return the schedules and a search_limited flag.
     """
     taken_ids = []
     for taken in AlreadyTakenCourse.objects.filter(planning_request=planning_request):
@@ -310,8 +314,8 @@ def generate_schedules(planning_request):
 def schedule_display(schedule, selected_hubs):
     """Add weekly meeting positions and Hub coverage to schedule.
 
-    schedule contains course/meeting dictionaries; selected_hubs contains
-    semicolon-separated Hub codes. Return the updated display dictionary.
+    schedule is a dictionary containing courses and meetings. selected_hubs is
+    a semicolon-separated string of Hub codes. Return the updated dictionary.
     """
     days = [('M', 'Monday'), ('T', 'Tuesday'), ('W', 'Wednesday'), ('R', 'Thursday'), ('F', 'Friday'), ('S', 'Saturday'), ('U', 'Sunday')]
     table = []
@@ -592,10 +596,10 @@ def save_schedule(request):
 
 
 def get_saved_schedule(saved):
-    """Return a timetable for saved, a session bookmark dictionary.
+    """Build a timetable from saved, a schedule dictionary in the session.
 
-    Look up saved['meeting_ids'] and count each course's credits once.
-    Return None if a saved meeting has been removed from the database.
+    Use saved['meeting_ids'] to find the meetings and count each course's credits
+    once. Return None if any of the saved meetings no longer exists.
     """
     courses = {}
     credits = 0

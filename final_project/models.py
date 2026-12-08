@@ -15,7 +15,7 @@ class Course(models.Model):
     title = models.TextField()
     credits = models.IntegerField()
     department = models.CharField(max_length=160, blank=True, default='')
-    # Keep the original CS & Economics grouping for existing requests.
+    # Classify courses for the CS & Economics menu option.
     category = models.CharField(
         max_length=10,
         choices=[
@@ -85,7 +85,7 @@ class AlreadyTakenCourse(models.Model):
 
 
 def get_department_choices():
-    """Return imported departments and the original combined-major choice."""
+    """Return the department menu, including the CS & Economics option."""
     choices = [('CS & Economics', 'CS & Economics')]
     offered_ids = {}
     for meeting in CourseOffering.objects.filter(semester='Spring 2027'):
@@ -107,11 +107,11 @@ def get_department_choices():
 
 
 def load_data():
-    """Read the saved course and offering CSV files from the Django shell.
+    """Load course and meeting records from the CSV files.
 
-    No arguments are required; settings.BASE_DIR locates the files.
-    Keep existing Course and unchanged meeting PKs when refreshing the snapshot.
-    Run this manually to load data, rather than during a web request.
+    The files are in final_project/data under settings.BASE_DIR.
+    Match existing records by course code or meeting fields to keep their PKs.
+    Run this from the Django shell after preparing the CSV files.
     """
     # Load Courses first so each offering can reference an existing Course.
     loaded_course_ids = []

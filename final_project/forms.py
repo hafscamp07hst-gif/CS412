@@ -15,7 +15,7 @@ class UpdatePlanningRequestForm(forms.ModelForm):
     hub_count = forms.IntegerField(min_value=0, max_value=5)
 
     def clean(self):
-        """Return validated counts, rejecting a request with no courses.
+        """Validate the department and counts, requiring at least one course.
 
         Individual fields check their ranges before this method checks the total.
         """
@@ -29,6 +29,6 @@ class UpdatePlanningRequestForm(forms.ModelForm):
         return cleaned_data
 
     class Meta:
-        """Associate the form with the editable PlanningRequest counts."""
+        """Use the department and course count fields from PlanningRequest."""
         model = PlanningRequest
         fields = ['department', 'major_count', 'hub_count']
